@@ -3,7 +3,7 @@
 싱가포르 호커센터에서 커피 시키는 법을 버튼으로 배우는 앱입니다.
 `Kopi C Siu Dai Peng` 같은 주문 문장이 어떻게 조립되는지, 그 문장이 잔 안에서 무슨 뜻인지 보여줍니다.
 
-**👉 Live: https://REPLACE-ME.workers.dev**
+**👉 Live: https://kopi-order.kopi-order-sg.workers.dev**
 
 ![얼음잔과 봉지로 모프되는 데모](public/demo.gif)
 
