@@ -8,7 +8,9 @@
     "deploy": "wrangler deploy",
     "login": "wrangler login",
     "vendor": "cp node_modules/gsap/dist/{gsap,CustomEase,CustomBounce,CustomWiggle,Flip,MorphSVGPlugin,SplitText,DrawSVGPlugin,Physics2DPlugin,MotionPathPlugin,ScrollTrigger}.min.js public/vendor/",
-    "test": "node test/smoke.js"
+    "build:wasm": "sh wasm/build.sh",
+    "test": "node test/smoke.js",
+    "test:wasm": "cargo test --manifest-path wasm/Cargo.toml"
   },
   "devDependencies": {
     "gsap": "^3.15",

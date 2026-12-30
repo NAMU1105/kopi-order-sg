@@ -1,0 +1,20 @@
+[package]
+name = "kopi_order"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+# cdylib 는 브라우저용 .wasm, rlib 는 내 컴퓨터에서 돌리는 cargo test 용입니다
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# build.sh 가 설치하는 wasm-bindgen-cli 와 버전이 정확히 같아야 합니다
+wasm-bindgen = "=0.2.100"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

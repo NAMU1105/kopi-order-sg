@@ -1,11 +1,9 @@
 # 코피 주문기 · Kopi Order
 
-**\*한국어** · [English](README.en.md)\*
-
 싱가포르 호커센터에서 커피 시키는 법을 버튼으로 배우는 앱입니다.
 `Kopi C Siu Dai Peng` 같은 주문 문장이 어떻게 조립되는지, 그 문장이 잔 안에서 무슨 뜻인지 보여줍니다.
 
-**👉 Live: https://kopi-order.kopi-order-sg.workers.dev**
+**👉 Live: https://REPLACE-ME.workers.dev**
 
 ![얼음잔과 봉지로 모프되는 데모](public/demo.gif)
 
@@ -27,7 +25,7 @@
 
 ## 만든 방식
 
-HTML 파일 하나에 [GSAP](https://gsap.com) 하나입니다. 빌드 없음, 프레임워크 없음. GSAP가 Webflow에 인수되면서 유료였던 플러그인이 전부 무료로 풀렸고, 이 앱은 그 플러그인들을 전제로 설계했습니다. 전부 `public/vendor/`에 직접 담아 두어 CDN 없이도 뜹니다. 폰트만 Google Fonts에서 불러오고, 막히면 시스템 글꼴로 떨어집니다.
+화면은 HTML 파일 하나에 [GSAP](https://gsap.com) 하나이고, 주문 계산은 Rust로 짜서 WebAssembly로 돌립니다. 프레임워크는 없고, 빌드는 Rust 코드를 고쳤을 때만 합니다. GSAP가 Webflow에 인수되면서 유료였던 플러그인이 전부 무료로 풀렸고, 이 앱은 그 플러그인들을 전제로 설계했습니다. 전부 `public/vendor/`에 직접 담아 두어 CDN 없이도 뜹니다. 폰트만 Google Fonts에서 불러오고, 막히면 시스템 글꼴로 떨어집니다.
 
 그림은 전부 손으로 쓴 인라인 SVG입니다. 래스터 이미지가 한 장도 없어서 어느 화면에서도 선이 깨지지 않아요. 고양이는 손으로 그린 느낌을 노렸습니다. 외곽선에 불규칙한 `stroke-dasharray`를 줘서 선이 군데군데 끊기게 하고, 그 위에 아주 약한 난류 왜곡(`feTurbulence` + `feDisplacementMap`)을 걸어 자로 잰 듯한 벡터 티를 없앴습니다.
 
@@ -47,6 +45,30 @@ HTML 파일 하나에 [GSAP](https://gsap.com) 하나입니다. 빌드 없음, �
 - 잔 안이 실제로 달라졌을 때만 붓습니다. 포장 토글처럼 부을 게 없는 선택에는 연출이 안 나옵니다
 - `prefers-reduced-motion`을 켠 사용자에게는 연출 없이 결과만 즉시 보여줍니다
 
+## Rust가 하는 일, JS가 하는 일
+
+나누는 기준은 하나입니다. **"지금 어떤 상태인가"는 Rust, "어떻게 보여줄까"는 JS.**
+
+| Rust (`wasm/src`) | JS (`public/index.html`) |
+|---|---|
+| 무엇을 골랐는지 기억하기 | 칩 그리기, 알약 날리기 |
+| 주문 문장 · 발음 · 값 · 뜻풀이 · 팁 | 글자 세우기, 숫자 굴리기, 읽어주기 |
+| 잔 종류, 우유 높이, 각설탕 · 얼음 개수 | 잔 변형, 붓기, 튀는 방울, 고양이 |
+
+- **애니메이션을 옮기지 않은 이유** — WASM은 DOM을 직접 만질 수 없습니다. SVG 속성 하나를 바꾸려고 해도 JS 함수를 불러달라고 부탁해야 해서, 옮기면 길만 한 번 더 돌아갑니다. GSAP도 JS라 어차피 건너와야 하고요
+- **빨라지려고 옮긴 건 아닙니다** — 문장 하나 조립하는 건 JS로도 순식간입니다. 얻는 건 속도가 아니라 타입입니다. 선택지가 문자열이 아니라 `enum`이라, 새 우유를 추가하고 비율표에서 빠뜨리면 컴파일이 안 됩니다. JS였다면 화면에 `undefined`가 찍혀야 알았을 실수예요
+- **경계를 넘는 횟수를 줄였습니다** — 문자열은 JS(UTF-16)와 WASM(UTF-8) 사이를 오갈 때마다 복사되고 변환됩니다. 그래서 버튼 이름이나 낱말 풀이처럼 계산할 게 없는 글자는 JS에 그대로 뒀습니다
+- **값은 센트로 셉니다** — `1.4 + 0.3 + 0.4 + 0.2`는 컴퓨터의 소수로는 정확히 2.3이 아닙니다. 정수로 더하고 보여줄 때만 100으로 나눕니다
+- **`.wasm` 파일이 따로 없는 이유** — 브라우저는 `file://`에서 `fetch`를 막습니다. 더블클릭으로 열리는 걸 지키려고 base64로 바꿔 `public/wasm/kopi-order.js` 안에 품었습니다. 대신 용량이 3분의 1쯤 늘어납니다
+
+### Rust 코드를 고쳤다면
+
+[rustup](https://rustup.rs)이 필요합니다. 고치지 않았다면 이 단계는 건너뛰세요. 빌드된 파일이 이미 들어 있습니다.
+
+```bash
+npm run build:wasm   # public/wasm/kopi-order.js 를 다시 만듭니다
+```
+
 ## 로컬에서 보기
 
 `public/index.html`을 브라우저로 그냥 열어도 됩니다. 읽어주기 버튼은 HTTPS나 `localhost`에서만 동작해요.
@@ -65,6 +87,12 @@ npx playwright install chromium   # 처음 한 번만
 npm test
 ```
 
+주문 로직만 빠르게 확인하려면 (Rust 필요, 브라우저 필요 없음):
+
+```bash
+npm run test:wasm
+```
+
 jsdom을 쓰지 않는 이유는, 이 앱이 path 길이와 `getBBox`, 레이아웃 좌표에 기대는 플러그인(MorphSVG, DrawSVG, Flip)을 쓰기 때문입니다. 가짜 DOM에서는 통과해도 의미가 없어요.
 
 GSAP 버전을 올린 뒤에는 `npm run vendor`로 `public/vendor/`를 갱신하세요.
@@ -75,12 +103,13 @@ Cloudflare Workers에 정적 자산으로 올립니다. 정적 파일 요청은 
 
 ```bash
 npm run login      # 브라우저가 열리고 로그인. 토큰 복사 안 해도 됩니다
-npm run deploy     # 30초쯤 뒤 https://kopi-order.kopi-order-sg.workers.dev
+npm run deploy     # 30초쯤 뒤 https://kopi-order.<subdomain>.workers.dev
 ```
 
-배포 후 할 일:
+배포 후 할 일 두 가지:
 
-- Cloudflare 대시보드 → Workers & Pages → kopi-order → Settings → Builds 에서 이 저장소를 연결하면, 이후로는 push가 곧 배포입니다
+1. `public/index.html`과 이 README의 `REPLACE-ME`를 실제 주소로 바꾸세요. 링크 공유할 때 미리보기 이미지가 그 주소를 봅니다
+2. Cloudflare 대시보드 → Workers & Pages → kopi-order → Settings → Builds 에서 이 저장소를 연결하면, 이후로는 push가 곧 배포입니다
 
 커스텀 도메인은 같은 화면의 Domains & Routes 에서 붙일 수 있어요.
 
