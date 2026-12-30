@@ -51,15 +51,16 @@ impl Choice for Base {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Milk { Condensed, Evap, None }
+pub enum Milk { Condensed, Evap, None, Soy }
 
 impl Choice for Milk {
-    const ALL: &'static [Self] = &[Milk::Condensed, Milk::Evap, Milk::None];
+    const ALL: &'static [Self] = &[Milk::Condensed, Milk::Evap, Milk::None, Milk::Soy];
     fn info(self) -> Info {
         match self {
             Milk::Condensed => info("condensed", "", "", "", 0),
             Milk::Evap => info("evap", "C", "씨", "see", 0),
             Milk::None => info("none", "O", "오", "oh", 0),
+            Milk::Soy => info("soy", "Soy", "소이", "soy", 0),
         }
     }
 }
@@ -151,6 +152,7 @@ pub struct Text {
     pub tip_bag: &'static str,
     pub tip_yuan: &'static str,
     pub tip_evap: &'static str,
+    pub tip_soy: &'static str,
 }
 
 pub static KO: Text = Text {
@@ -164,6 +166,7 @@ pub static KO: Text = Text {
         Milk::Condensed => "달달한 연유를 넣고",
         Milk::Evap => "무가당 연유를 넣고",
         Milk::None => "우유 없이",
+        Milk::Soy => "두유를 넣고",
     },
     sugar: |s| match s {
         Sugar::Normal => "",
@@ -187,6 +190,7 @@ pub static KO: Text = Text {
     tip_bag: "봉지째 얼음까지 담아 빨대를 꽂아줘요. 손잡이가 없으니 끈을 손가락에 걸고 다니면 됩니다.",
     tip_yuan: "커피와 홍차를 섞은 음료예요. 호커센터마다 비율이 달라서 가게 성격이 드러납니다.",
     tip_evap: "무가당 연유라 우유는 그대로 두고 설탕을 따로 넣습니다.",
+    tip_soy: "두유는 야쿤 같은 일부 체인에서만 돼요. 일반 호커센터에는 보통 두유 옵션이 없습니다.",
 };
 
 pub static EN: Text = Text {
@@ -200,6 +204,7 @@ pub static EN: Text = Text {
         Milk::Condensed => "with sweetened condensed milk",
         Milk::Evap => "with evaporated milk",
         Milk::None => "no milk",
+        Milk::Soy => "with soy milk",
     },
     sugar: |s| match s {
         Sugar::Normal => "",
@@ -223,4 +228,5 @@ pub static EN: Text = Text {
     tip_bag: "It comes in a bag with the ice, tied with string and a straw poked in. Hook the string on a finger and walk.",
     tip_yuan: "Coffee and tea in one cup. Every stall mixes it differently, which tells you a lot about the stall.",
     tip_evap: "Evaporated milk is unsweetened, so sugar goes in separately.",
+    tip_soy: "Soy is only at some chains such as Ya Kun. Regular hawker stalls usually don't have it.",
 };

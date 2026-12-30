@@ -166,11 +166,16 @@ impl Order {
     pub fn tip(&self, lang: &str) -> String {
         let t = text(lang);
         let milo = self.is_milo();
+        let soy = self.is_soy();
         let tip = if !milo && self.milk == Milk::Condensed && self.sugar == Sugar::None {
             t.tip_kosong
+        }            
+        else if soy {
+            t.tip_soy
         } else if !milo && self.strength == Strength::DiLo {
             t.tip_dilo
-        } else if milo && self.dino == Dino::Yes {
+        } 
+        else if milo && self.dino == Dino::Yes {
             t.tip_dino
         } else if self.ice == Ice::Peng && self.dabao == Dabao::Dabao {
             t.tip_bag
@@ -241,6 +246,10 @@ impl Order {
         self.base == Base::Milo
     }
 
+    fn is_soy(&self) -> bool {
+       !self.is_milo() && self.milk == Milk::Soy
+    }
+
     /// 주문에 들어가는 선택들을, 말하는 순서대로
     fn picks(&self) -> impl Iterator<Item = Info> {
         let middle = if self.is_milo() {
@@ -276,6 +285,10 @@ impl Order {
             (Milk::None, Sugar::Less) => (0, 28),
             (Milk::None, Sugar::More) => (0, 78),
             (Milk::None, Sugar::None) => (0, 0),
+            (Milk::Soy, Sugar::Normal) => (58, 50),
+            (Milk::Soy, Sugar::Less) => (58, 28),
+            (Milk::Soy, Sugar::More) => (58, 78),
+            (Milk::Soy, Sugar::None) => (58, 0),
         }
     }
 }
